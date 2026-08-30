@@ -6,7 +6,12 @@ import Dashboard from './pages/dashboard/Dashboard';
 
 function App() {
   const [currentView, setCurrentView] = useState('login');
-  const [userSession, setUserSession] = useState(null);
+  const [userSession, setUserSession] = useState({
+    identifier: 'admin@florainstitute.edu.in',
+    fullName: 'Dr. Rajesh Sharma',
+    accountType: 'Administrator',
+    email: 'admin@florainstitute.edu.in',
+  });
   const [activeWorkspace, setActiveWorkspace] = useState({
     organization: 'Flora Institute of Technology, Pune',
     branch: 'Main Campus',
@@ -15,7 +20,7 @@ function App() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-800 flex flex-col justify-center">
+    <div className="min-h-screen bg-slate-100/80 text-slate-800">
       {/* 1. LOGIN PAGE */}
       {currentView === 'login' && (
         <Login
@@ -36,7 +41,6 @@ function App() {
       {currentView === 'workspace' && (
         <WorkspaceSelection
           onBackToLogin={() => {
-            setUserSession(null);
             setCurrentView('login');
           }}
           onWorkspaceSelected={(workspace) => {
@@ -52,7 +56,6 @@ function App() {
           userSession={userSession}
           activeWorkspace={activeWorkspace}
           onLogout={() => {
-            setUserSession(null);
             setCurrentView('login');
           }}
           onSwitchWorkspace={() => {

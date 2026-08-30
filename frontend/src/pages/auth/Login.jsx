@@ -12,7 +12,9 @@ import {
   ArrowRight,
   ShieldCheck,
   Cpu,
-  LogIn
+  LogIn,
+  Users2,
+  BookOpen
 } from 'lucide-react';
 
 export default function Login({ onNavigateToSignup, onLoginSuccess }) {
@@ -28,6 +30,46 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState(null);
 
+  const demoPersonas = [
+    {
+      role: 'Administrator',
+      id: 'admin@florainstitute.edu.in',
+      name: 'Dr. Rajesh Sharma (Dean / Admin)',
+      type: 'Administrator',
+      pass: 'FloraAdmin@2026',
+    },
+    {
+      role: 'HOD Computer',
+      id: 'hod.comp@florainstitute.edu.in',
+      name: 'Dr. Veena Kulkarni (HOD Comp)',
+      type: 'HOD - Computer Engg',
+      pass: 'FloraHOD@2026',
+    },
+    {
+      role: 'Faculty',
+      id: 'faculty.it@florainstitute.edu.in',
+      name: 'Prof. Sagar Patil (Asst. Professor)',
+      type: 'Faculty',
+      pass: 'FloraFaculty@2026',
+    },
+    {
+      role: 'Student',
+      id: 'FIT2026001',
+      name: 'Aarav Sharma (B.Tech TE)',
+      type: 'Student',
+      pass: 'FloraStudent@2026',
+    },
+  ];
+
+  const handleQuickFill = (persona) => {
+    setFormData({
+      identifier: persona.id,
+      password: persona.pass,
+      rememberMe: true,
+    });
+    setErrors({});
+  };
+
   const validateField = (name, value) => {
     let error = '';
     switch (name) {
@@ -42,8 +84,8 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
       case 'password':
         if (!value) {
           error = 'Password is required';
-        } else if (value.length < 6) {
-          error = 'Password must be at least 6 characters';
+        } else if (value.length < 4) {
+          error = 'Password must be at least 4 characters';
         }
         break;
 
@@ -99,8 +141,18 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
 
     setTimeout(() => {
       setIsSubmitting(false);
-      setSubmittedData({ ...formData });
-    }, 600);
+      // Check if matches a persona
+      const matched = demoPersonas.find(
+        (p) => p.id.toLowerCase() === formData.identifier.toLowerCase()
+      );
+      const userPayload = {
+        identifier: formData.identifier,
+        fullName: matched ? matched.name : formData.identifier.split('@')[0] || 'CAS User',
+        accountType: matched ? matched.type : 'Verified Member',
+        email: formData.identifier.includes('@') ? formData.identifier : `${formData.identifier.toLowerCase()}@florainstitute.edu.in`,
+      };
+      setSubmittedData(userPayload);
+    }, 500);
   };
 
   const handleReset = () => {
@@ -115,123 +167,124 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/80 flex items-center justify-center p-3 sm:p-6 lg:p-10 font-sans text-slate-800">
+    <div className="min-h-screen bg-slate-100/80 flex items-center justify-center p-3 sm:p-6 lg:p-10 font-sans text-slate-800 antialiased">
       {/* Main Two-Column Card Container */}
-      <div className="w-full max-w-6xl bg-white rounded-3xl shadow-xl shadow-slate-200/80 border border-slate-200/90 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
+      <div className="w-full max-w-6xl bg-white rounded-3xl shadow-xl shadow-slate-200/80 border border-slate-200/90 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-0 sm:min-h-[640px]">
         
-        {/* LEFT COLUMN: Flora Institute of Technology Branding */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-slate-50 via-blue-50/40 to-indigo-50/50 p-8 sm:p-12 flex flex-col justify-between relative border-b lg:border-b-0 lg:border-r border-slate-200">
+        {/* LEFT COLUMN: Flora Institute Branding */}
+        <div className="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-6 sm:p-10 lg:p-12 text-white flex flex-col justify-between relative overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-700">
           
           {/* Subtle Ambient Backdrops */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none -mr-24 -mt-24"></div>
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -ml-24 -mb-24"></div>
+          <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl pointer-events-none -mr-24 -mt-24"></div>
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none -ml-24 -mb-24"></div>
 
           {/* Top Branding Section */}
           <div className="relative z-10">
-            
-            {/* Logo Placeholder */}
-            <div className="flex items-center space-x-3.5 mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 p-0.5 shadow-md shadow-blue-500/20">
-                <div className="w-full h-full bg-white rounded-[14px] flex flex-col items-center justify-center border border-blue-100">
-                  <Cpu className="w-7 h-7 text-blue-600" />
+            {/* Institute Logo Seal */}
+            <div className="flex items-center space-x-3.5 mb-6">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-500 p-0.5 shadow-lg shadow-blue-500/30">
+                <div className="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center border border-blue-400/30">
+                  <Cpu className="w-6 h-6 text-blue-400" />
                 </div>
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold tracking-wider text-blue-700 uppercase bg-blue-100/70 px-2.5 py-0.5 rounded-full border border-blue-200 w-fit">
-                  Logo Placeholder
+                <span className="text-[10px] font-bold tracking-wider text-blue-300 uppercase bg-blue-500/20 px-2.5 py-0.5 rounded-full border border-blue-400/30 w-fit">
+                  SPPU Affiliated • AICTE Approved
                 </span>
-                <span className="text-xs text-slate-500 font-semibold tracking-wide mt-0.5">
+                <span className="text-xs text-slate-300 font-semibold tracking-wide mt-1">
                   Flora Institute of Technology
                 </span>
               </div>
             </div>
 
-            {/* Title & Badge */}
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-blue-100/80 text-blue-800 border border-blue-200/80 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                <span>CAS Academic Portal</span>
+            {/* Title & System */}
+            <div className="space-y-2.5">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+                <span>CAS Academic Enterprise Portal</span>
               </div>
               
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight">
-                Flora Institute of Technology, <span className="text-blue-600">Pune</span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+                Flora Institute of Technology, <span className="text-blue-400">Pune</span>
               </h1>
 
               <div className="flex items-center gap-2 pt-1">
-                <Building2 className="w-5 h-5 text-blue-600 flex-shrink-0" />
-                <h2 className="text-lg font-bold text-slate-700">
-                  College Administrative System
+                <Building2 className="w-4.5 h-4.5 text-blue-400 flex-shrink-0" />
+                <h2 className="text-base sm:text-lg font-bold text-slate-200">
+                  College Administrative System (CAS)
                 </h2>
               </div>
             </div>
 
             {/* Description */}
-            <p className="mt-5 text-sm text-slate-600 leading-relaxed font-normal">
-              Official digital gateway for students, faculty, and staff. Access course registrations, academic schedules, departmental resources, and administrative services.
+            <p className="mt-4 text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
+              Unified digital gateway for 2,800+ students, 160+ faculty, and administrative staff across all engineering disciplines.
             </p>
           </div>
 
-          {/* Middle Section: Highlights */}
-          <div className="my-8 relative z-10 space-y-3">
-            <div className="p-4 rounded-2xl bg-white/90 border border-slate-200/90 shadow-xs flex items-center space-x-3.5">
-              <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
-                <GraduationCap className="w-5 h-5" />
+          {/* Highlights */}
+          <div className="my-6 relative z-10 space-y-2.5 hidden sm:block">
+            <div className="p-3.5 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 flex items-center space-x-3">
+              <div className="p-2 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-400/20">
+                <GraduationCap className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-800">Academic & Engineering Hub</h4>
-                <p className="text-[11px] text-slate-500 mt-0.5">Real-time attendance, semester transcripts, and course schedules.</p>
+                <h4 className="text-xs font-bold text-white">Autonomous Academic Engine</h4>
+                <p className="text-[11px] text-slate-400 mt-0.5">Real-time attendance, internal exams, and course credits.</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white/90 border border-slate-200/90 shadow-xs flex items-center space-x-3.5">
-              <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
-                <ShieldCheck className="w-5 h-5" />
+            <div className="p-3.5 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 flex items-center space-x-3">
+              <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-400/20">
+                <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-800">Enterprise Access Governance</h4>
-                <p className="text-[11px] text-slate-500 mt-0.5">Secure, role-based workflows for students, faculty, and staff.</p>
+                <h4 className="text-xs font-bold text-white">Enterprise Access Governance</h4>
+                <p className="text-[11px] text-slate-400 mt-0.5">Strict role-based isolation (Admin, HOD, Faculty, Accounts, Student).</p>
               </div>
             </div>
           </div>
 
-          {/* Bottom Footer */}
-          <div className="pt-4 border-t border-slate-200/90 relative z-10">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-              <span>© {new Date().getFullYear()} Flora Institute of Technology</span>
-              <span className="text-[11px] text-slate-400">CAS Enterprise v1.0</span>
-            </div>
+          {/* Footer */}
+          <div className="pt-3 border-t border-slate-700/80 relative z-10 flex items-center justify-between text-xs text-slate-400">
+            <span>© {new Date().getFullYear()} FIT Pune</span>
+            <span className="text-[10px] text-slate-500 font-mono">CAS v1.0 Production</span>
           </div>
         </div>
 
         {/* RIGHT COLUMN: Login Form */}
-        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center bg-white">
+        <div className="lg:col-span-7 p-5 sm:p-8 lg:p-12 flex flex-col justify-center bg-white">
           
           {submittedData ? (
             /* SUCCESS STATE DISPLAY */
-            <div className="max-w-md mx-auto w-full py-8 text-center space-y-6 animate-fadeIn">
-              <div className="w-16 h-16 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-center mx-auto text-emerald-600 shadow-sm">
+            <div className="max-w-md mx-auto w-full py-6 text-center space-y-5 animate-fadeIn">
+              <div className="w-16 h-16 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-center mx-auto text-emerald-600 shadow-md shadow-emerald-500/10">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
-              <div className="space-y-2">
-                <h3 className="text-2xl font-bold text-slate-900">
-                  Authentication Successful!
+              <div className="space-y-1.5">
+                <h3 className="text-2xl font-extrabold text-slate-900">
+                  Authentication Successful
                 </h3>
-                <p className="text-sm text-slate-600 max-w-sm mx-auto">
+                <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto">
                   Welcome to <strong className="text-slate-800">Flora Institute of Technology</strong> College Administrative System.
                 </p>
               </div>
 
               {/* Login Info Card */}
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-left space-y-3 text-sm">
-                <div className="flex justify-between border-b border-slate-200 pb-2.5">
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 text-left space-y-2.5 text-xs sm:text-sm">
+                <div className="flex justify-between border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 font-medium">Logged In As:</span>
+                  <span className="font-bold text-slate-800">{submittedData.fullName}</span>
+                </div>
+                <div className="flex justify-between border-b border-slate-200 pb-2">
                   <span className="text-slate-500 font-medium">User Identifier:</span>
-                  <span className="font-semibold text-slate-800">{submittedData.identifier}</span>
+                  <span className="font-semibold text-slate-700 font-mono">{submittedData.identifier}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500 font-medium">Session Status:</span>
-                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                    Active Session Verified
+                  <span className="text-slate-500 font-medium">Institutional Role:</span>
+                  <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                    {submittedData.accountType}
                   </span>
                 </div>
               </div>
@@ -244,17 +297,17 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
                       onLoginSuccess(submittedData);
                     }
                   }}
-                  className="w-full px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Select Workspace Context</span>
+                  <span>Enter Academic Workspace</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="w-full px-5 py-2.5 rounded-xl text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-xs transition-all cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-2xs transition-all cursor-pointer"
                 >
-                  Sign Out / Switch User
+                  Sign Out / Switch Persona
                 </button>
               </div>
             </div>
@@ -263,22 +316,45 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
             <div className="max-w-md mx-auto w-full">
               
               {/* Form Header */}
-              <div className="mb-6">
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Welcome Back
+              <div className="mb-5">
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  Sign In to CAS
                 </h3>
-                <p className="text-sm text-slate-500 mt-1.5">
-                  Sign in to your College Administrative System account
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Enter your credentials or choose a quick demo persona below
                 </p>
               </div>
 
+              {/* Demo Persona Quick-Fill Chips */}
+              <div className="mb-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
+                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  Quick Demo Login (One-Tap):
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {demoPersonas.map((persona) => (
+                    <button
+                      key={persona.role}
+                      type="button"
+                      onClick={() => handleQuickFill(persona)}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all text-left truncate cursor-pointer ${
+                        formData.identifier === persona.id
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/50'
+                      }`}
+                    >
+                      {persona.role}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Form Body */}
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-3.5 sm:space-y-4">
                 
-                {/* Identifier: Email or Student/Employee ID */}
+                {/* Identifier */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Email Address / Student or Employee ID <span className="text-rose-500">*</span>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Email Address / Student or Faculty ID <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -290,8 +366,9 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
                       value={formData.identifier}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      placeholder="name@florainstitute.edu.in or FIT-1024"
-                      className={`w-full pl-10 pr-4 py-2.5 bg-slate-50/60 border rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
+                      autoComplete="username"
+                      placeholder="e.g. admin@florainstitute.edu.in or FIT2026001"
+                      className={`w-full pl-10 pr-4 py-2.5 bg-slate-50/70 border rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                         errors.identifier && touched.identifier
                           ? 'border-rose-400 focus:ring-rose-400/20 focus:border-rose-500'
                           : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/15'
@@ -299,16 +376,16 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
                     />
                   </div>
                   {errors.identifier && touched.identifier && (
-                    <p className="mt-1 text-xs text-rose-600 flex items-center gap-1">
-                      <AlertCircle className="w-3.5 h-3.5" />
-                      {errors.identifier}
+                    <p className="mt-1 text-[11px] text-rose-600 flex items-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span>{errors.identifier}</span>
                     </p>
                   )}
                 </div>
 
                 {/* Password */}
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-semibold text-slate-700">
                       Password <span className="text-rose-500">*</span>
                     </label>
@@ -316,9 +393,9 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
                       href="#forgot-password"
                       onClick={(e) => {
                         e.preventDefault();
-                        alert("Password recovery module will be enabled in a future update.");
+                        alert("For password reset, please contact the FIT CAS Examination & IT cell.");
                       }}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+                      className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
                     >
                       Forgot Password?
                     </a>
@@ -333,8 +410,9 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
                       value={formData.password}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      placeholder="Enter your password"
-                      className={`w-full pl-10 pr-10 py-2.5 bg-slate-50/60 border rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
+                      autoComplete="current-password"
+                      placeholder="Enter your security password"
+                      className={`w-full pl-10 pr-10 py-2.5 bg-slate-50/70 border rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                         errors.password && touched.password
                           ? 'border-rose-400 focus:ring-rose-400/20 focus:border-rose-500'
                           : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/15'
@@ -343,22 +421,22 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                   {errors.password && touched.password && (
-                    <p className="mt-1 text-xs text-rose-600 flex items-center gap-1">
-                      <AlertCircle className="w-3.5 h-3.5" />
-                      {errors.password}
+                    <p className="mt-1 text-[11px] text-rose-600 flex items-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span>{errors.password}</span>
                     </p>
                   )}
                 </div>
 
                 {/* Remember Me */}
-                <div className="flex items-center pt-1">
+                <div className="flex items-center pt-0.5">
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -368,27 +446,27 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
                       className="w-4 h-4 text-blue-600 bg-slate-50 border-slate-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
                     />
                     <span className="text-xs font-medium text-slate-600">
-                      Remember me on this device
+                      Keep me signed in on this device
                     </span>
                   </label>
                 </div>
 
                 {/* Submit Button */}
-                <div className="pt-2">
+                <div className="pt-1">
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600/30 shadow-md shadow-blue-500/20 disabled:opacity-70 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 group cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600/30 shadow-md shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 group cursor-pointer"
                   >
                     {isSubmitting ? (
                       <>
                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                        <span>Authenticating...</span>
+                        <span>Authenticating with CAS...</span>
                       </>
                     ) : (
                       <>
                         <LogIn className="w-4 h-4" />
-                        <span>Login</span>
+                        <span>Sign In to ERP</span>
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                       </>
                     )}
@@ -396,8 +474,8 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
                 </div>
 
                 {/* Switch to Signup Link */}
-                <div className="pt-3 text-center text-xs text-slate-500">
-                  <span>Don't have an account? </span>
+                <div className="pt-2 text-center text-xs text-slate-500">
+                  <span>Don't have an institutional account? </span>
                   <a
                     href="#signup"
                     onClick={(e) => {
@@ -406,9 +484,9 @@ export default function Login({ onNavigateToSignup, onLoginSuccess }) {
                         onNavigateToSignup();
                       }
                     }}
-                    className="font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors ml-1 cursor-pointer"
+                    className="font-bold text-blue-600 hover:text-blue-800 hover:underline transition-colors ml-1 cursor-pointer"
                   >
-                    Create Account
+                    Self-Register Candidate
                   </a>
                 </div>
 
